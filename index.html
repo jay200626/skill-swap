@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Swap — Teach something. Learn something.</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7f4;color:#17201c;line-height:1.5}
+  a{color:#0f766e;text-decoration:none} a:hover{text-decoration:underline}
+  header{background:#fff;border-bottom:1px solid #e3e6df;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  nav{display:flex;gap:18px;align-items:center;font-size:15px}
+  nav a{color:#17201c;font-weight:500} nav a.active{color:#0f766e;font-weight:700}
+  .btn{background:#0f766e;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#0b5f58;text-decoration:none}
+  .btn.secondary{background:#fff;color:#17201c;border:1px solid #d8dcd2}
+  .btn.secondary:hover{background:#eef1ea}
+  .btn.small{padding:8px 14px;font-size:14px}
+  .btn.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .demo-banner{background:#fef9c3;border-bottom:1px solid #fde68a;color:#713f12;font-size:13px;text-align:center;padding:8px 16px}
+  main{max-width:880px;margin:0 auto;padding:28px 20px 60px}
+  .pill{display:inline-block;background:#ccfbf1;color:#115e59;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px}
+  h1{font-size:42px;line-height:1.15;letter-spacing:-.02em;margin:18px 0 14px;max-width:560px}
+  h2{font-size:26px;margin:26px 0 8px;letter-spacing:-.01em}
+  h3{font-size:17px}
+  .sub{color:#55605a;font-size:17px;max-width:640px}
+  .card{background:#fff;border:1px solid #e3e6df;border-radius:16px;padding:22px;margin:16px 0}
+  .card p{color:#55605a;margin-top:6px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .explain{background:#f1f3ee;border-radius:12px;padding:14px 16px;font-weight:600;color:#26312b;margin:12px 0}
+  .tag{display:inline-block;background:#e0f2f1;color:#115e59;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin:2px 3px 2px 0}
+  .tag.grey{background:#eef1ea;color:#55605a}
+  .match-type{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:#ccfbf1;color:#115e59;float:right}
+  .match-type.partial{background:#fef3c7;color:#92400e}
+  label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+  input,textarea{width:100%;padding:11px 12px;border:1px solid #cfd4ca;border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+  textarea{min-height:76px;resize:vertical}
+  .field-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(max-width:640px){.field-row{grid-template-columns:1fr} h1{font-size:32px}}
+  .msg{padding:12px 16px;border-radius:12px;margin:14px 0;font-size:14px;display:none}
+  .msg.ok{display:block;background:#dcfce7;color:#166534}
+  .msg.err{display:block;background:#fee2e2;color:#991b1b}
+  .status{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#fef3c7;color:#92400e;text-transform:capitalize}
+  .status.accepted{background:#dcfce7;color:#166534}.status.declined{background:#fee2e2;color:#991b1b}
+  .hidden{display:none!important}
+  footer{max-width:880px;margin:0 auto;padding:0 20px 40px;color:#7a857e;font-size:13px}
+  .demo-accounts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .request-form{border-top:1px dashed #d8dcd2;margin-top:14px;padding-top:6px}
+  .muted{color:#7a857e;font-size:14px}
+  .req-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Skill Swap</div>
+  <nav id="nav"></nav>
+</header>
+<div class="demo-banner">Static demo version — accounts &amp; swaps are stored in <b>your browser only</b> (localStorage) so anyone can try the flow. Full Next.js + SQLite source: <a href="https://github.com/jay200626/skill-swap" target="_blank" rel="noopener">github.com/jay200626/skill-swap</a></div>
+<main>
+  <div id="msg" class="msg"></div>
+
+  <!-- HOME (logged out) -->
+  <section id="view-home">
+    <span class="pill">One skill for one skill</span>
+    <h1>Teach something.<br>Learn something. No money needed.</h1>
+    <p class="sub">Skill Swap matches people who can teach each other. You teach guitar, they teach video editing. Both of you get a lesson, and nobody pays.</p>
+    <div class="row" style="margin:22px 0 6px">
+      <button class="btn" onclick="showView('signup')">Create your account</button>
+      <button class="btn secondary" onclick="showView('login')">Log in</button>
+    </div>
+    <div class="card"><h3>1. Add your skills</h3><p>List up to 3 things you can teach and up to 3 things you want to learn.</p></div>
+    <div class="card"><h3>2. See your matches</h3><p>We show people who want what you teach and teach what you want.</p></div>
+    <div class="card"><h3>3. Swap</h3><p>Send a swap request with a note and a time. When they accept, you get their email.</p></div>
+    <h2>Try the demo instantly</h2>
+    <p class="sub">Seeded accounts (password: <b>password123</b>) — the same demo users as the full app:</p>
+    <div class="demo-accounts">
+      <button class="btn secondary small" onclick="quickLogin('alice@example.com')">Log in as Alice</button>
+      <button class="btn secondary small" onclick="quickLogin('ben@example.com')">Log in as Ben</button>
+      <button class="btn secondary small" onclick="quickLogin('carol@example.com')">Log in as Carol</button>
+      <button class="btn secondary small" onclick="quickLogin('dave@example.com')">Log in as Dave</button>
+    </div>
+    <p class="muted" style="margin-top:14px">Tip: log in as Alice to send Ben a swap request, then log out and log in as Ben to accept it.</p>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="view-login" class="hidden">
+    <h2>Log in</h2>
+    <div class="card">
+      <label for="login-email">Email</label><input id="login-email" type="email" placeholder="alice@example.com">
+      <label for="login-pass">Password</label><input id="login-pass" type="password" placeholder="password123">
+      <div class="row" style="margin-top:18px"><button class="btn" onclick="doLogin()">Log in</button>
+      <span class="muted">Demo password for seeded users: password123</span></div>
+    </div>
+  </section>
+
+  <!-- SIGNUP -->
+  <section id="view-signup" class="hidden">
+    <h2>Create your account</h2>
+    <div class="card">
+      <label for="su-name">Name</label><input id="su-name" placeholder="Your name">
+      <label for="su-email">Email</label><input id="su-email" type="email" placeholder="you@example.com">
+      <label for="su-pass">Password</label><input id="su-pass" type="password">
+      <div class="row" style="margin-top:18px"><button class="btn" onclick="doSignup()">Create account</button></div>
+      <p class="muted" style="margin-top:10px">After signing up, add your teach/learn skills on the Profile page.</p>
+    </div>
+  </section>
+
+  <!-- MATCHES -->
+  <section id="view-feed" class="hidden">
+    <h2>Your matches</h2>
+    <p class="sub">People who want to learn what you teach, and teach what you want to learn.</p>
+    <div id="matches-root"></div>
+  </section>
+
+  <!-- REQUESTS -->
+  <section id="view-requests" class="hidden">
+    <h2>Swap requests</h2>
+    <div id="requests-root"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="view-profile" class="hidden">
+    <h2>Your profile</h2>
+    <div class="card">
+      <label>I can teach (up to 3)</label>
+      <div class="field-row"><input id="teach-0" placeholder="e.g. Guitar"><input id="teach-1" placeholder="e.g. Spanish"><input id="teach-2" placeholder="Optional"></div>
+      <label>I want to learn (up to 3)</label>
+      <div class="field-row"><input id="learn-0" placeholder="e.g. Video editing"><input id="learn-1" placeholder="e.g. Cooking"><input id="learn-2" placeholder="Optional"></div>
+      <div class="row" style="margin-top:18px"><button class="btn" onclick="saveProfile()">Save skills</button></div>
+    </div>
+  </section>
+</main>
+<footer>
+  Skill Swap static demo · Seeded flow mirrors the Next.js + SQLite app in the GitHub repo.
+  <button class="btn secondary small" onclick="resetDemo()" style="margin-left:10px">Reset demo data</button>
+</footer>
+
+<script>
+const KEY = "skillswap_static_demo_v1";
+function seedDB(){
+  return {
+    users:[
+      {id:1,name:"Alice",email:"alice@example.com",password:"password123",teach:["Guitar","Spanish"],learn:["Video editing","Cooking"]},
+      {id:2,name:"Ben",email:"ben@example.com",password:"password123",teach:["Video editing","Cooking"],learn:["Guitar","Yoga"]},
+      {id:3,name:"Carol",email:"carol@example.com",password:"password123",teach:["Yoga"],learn:["Guitar"]},
+      {id:4,name:"Dave",email:"dave@example.com",password:"password123",teach:["Photography"],learn:["Spanish"]}
+    ],
+    requests:[{id:1,fromId:3,toId:1,note:"Hi! I would love to learn Guitar — I can teach you Yoga in exchange.",time:"Saturday 11am",status:"pending"}],
+    nextUserId:5, nextReqId:2, currentUserId:null
+  };
+}
+let db;
+try{ db = JSON.parse(localStorage.getItem(KEY)) || seedDB(); }catch(e){ db = seedDB(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+save();
+const $ = id => document.getElementById(id);
+const norm = s => s.trim().toLowerCase();
+function esc(s){ const d=document.createElement("div"); d.textContent=String(s??""); return d.innerHTML; }
+function me(){ return db.users.find(u=>u.id===db.currentUserId) || null; }
+function userById(id){ return db.users.find(u=>u.id===id); }
+function showMsg(text, ok=true){ const m=$("msg"); m.textContent=text; m.className="msg "+(ok?"ok":"err"); }
+function showView(v){
+  ["home","login","signup","feed","requests","profile"].forEach(x=>$("view-"+x).classList.toggle("hidden", x!==v));
+  document.querySelectorAll("nav a[data-view]").forEach(a=>a.classList.toggle("active", a.dataset.view===v));
+  window.scrollTo(0,0);
+  if(v==="feed") renderMatches();
+  if(v==="requests") renderRequests();
+  if(v==="profile") renderProfile();
+  renderNav();
+}
+function renderNav(){
+  const nav=$("nav"); const u=me();
+  if(!u){ nav.innerHTML='<a href="#" onclick="showView(\'login\');return false">Log in</a><button class="btn small" onclick="showView(\'signup\')">Sign up</button>'; return; }
+  nav.innerHTML='<span class="muted">Hi, '+esc(u.name)+'</span>'
+    +'<a href="#" data-view="feed" onclick="showView(\'feed\');return false">Matches</a>'
+    +'<a href="#" data-view="requests" onclick="showView(\'requests\');return false">Requests</a>'
+    +'<a href="#" data-view="profile" onclick="showView(\'profile\');return false">Profile</a>'
+    +'<button class="btn secondary small" onclick="logout()">Log out</button>';
+}
+function quickLogin(email){ $("login-email").value=email; $("login-pass").value="password123"; doLogin(); }
+function doLogin(){
+  const email=$("login-email").value.trim().toLowerCase(), pass=$("login-pass").value;
+  const u=db.users.find(x=>x.email.toLowerCase()===email && x.password===pass);
+  if(!u){ showMsg("No account matches that email/password. Try a demo account above.", false); return; }
+  db.currentUserId=u.id; save(); showMsg("Welcome back, "+u.name+"!"); showView("feed");
+}
+function doSignup(){
+  const name=$("su-name").value.trim(), email=$("su-email").value.trim().toLowerCase(), pass=$("su-pass").value;
+  if(!name||!email||!pass){ showMsg("Please fill in name, email and password.", false); return; }
+  if(db.users.some(x=>x.email.toLowerCase()===email)){ showMsg("That email already has an account. Log in instead.", false); return; }
+  const u={id:db.nextUserId++,name,email,password:pass,teach:[],learn:[]};
+  db.users.push(u); db.currentUserId=u.id; save();
+  showMsg("Account created — now add your skills on the Profile page."); showView("profile");
+}
+function logout(){ db.currentUserId=null; save(); showView("home"); }
+function matchInfo(u, other){
+  const myTeach=u.teach.map(norm), myLearn=u.learn.map(norm);
+  const theyWantMine=other.learn.filter(s=>myTeach.includes(norm(s)));
+  const theyTeachMe=other.teach.filter(s=>myLearn.includes(norm(s)));
+  return {theyWantMine, theyTeachMe, full: theyWantMine.length>0 && theyTeachMe.length>0, any: theyWantMine.length>0 || theyTeachMe.length>0};
+}
+function explain(m){
+  const parts=[];
+  m.theyWantMine.forEach(s=>parts.push("You teach "+s+", they want "+s+"."));
+  m.theyTeachMe.forEach(s=>parts.push("They teach "+s+", you want "+s+"."));
+  return parts.join(" ");
+}
+function pendingBetween(a,b){ return db.requests.find(r=>r.status==="pending" && ((r.fromId===a&&r.toId===b)||(r.fromId===b&&r.toId===a))); }
+function renderMatches(){
+  const u=me(); if(!u) return;
+  const root=$("matches-root"); root.innerHTML="";
+  const full=[], partial=[];
+  db.users.filter(x=>x.id!==u.id).forEach(other=>{
+    const m=matchInfo(u,other); if(!m.any) return;
+    (m.full?full:partial).push({other,m});
+  });
+  function card({other,m}){
+    const pend=pendingBetween(u.id, other.id);
+    let action="";
+    if(pend && pend.fromId===other.id) action='<p style="margin-top:10px">'+esc(other.name)+' sent you a swap request. <a href="#" onclick="showView(\'requests\');return false">Answer it here</a>.</p>';
+    else if(pend) action='<p style="margin-top:10px"><button class="btn secondary small" disabled>Request pending</button></p>';
+    else action='<div id="reqform-'+other.id+'" class="request-form hidden">'
+      +'<label>Note for '+esc(other.name)+'</label><textarea id="note-'+other.id+'" placeholder="Hi! I can teach you X, and I would love to learn Y."></textarea>'
+      +'<label>Proposed time</label><input id="time-'+other.id+'" placeholder="e.g. Saturday 11am">'
+      +'<div class="row" style="margin-top:12px"><button class="btn small" onclick="sendRequest('+other.id+')">Send swap request</button></div></div>'
+      +'<p style="margin-top:12px"><button class="btn small" onclick="toggleForm('+other.id+')">Swap request</button></p>';
+    return '<div class="card"><span class="match-type'+(m.full?"":" partial")+'">'+(m.full?"Full match":"Partial match")+'</span>'
+      +'<h3>'+esc(other.name)+'</h3><div class="explain">'+esc(explain(m))+'</div>'
+      +'<div><span class="muted">Teaches:</span> '+other.teach.map(s=>'<span class="tag">'+esc(s)+'</span>').join("")+'</div>'
+      +'<div style="margin-top:4px"><span class="muted">Wants to learn:</span> '+other.learn.map(s=>'<span class="tag grey">'+esc(s)+'</span>').join("")+'</div>'
+      +action+'</div>';
+  }
+  if(full.length){ root.innerHTML+="<h2 style=\"font-size:20px\">Full matches ("+full.length+")</h2>"; full.forEach(x=>root.innerHTML+=card(x)); }
+  if(partial.length){ root.innerHTML+="<h2 style=\"font-size:20px\">Partial matches ("+partial.length+")</h2><p class=\"muted\">You match on one skill only. You can still send a swap request and work out the rest.</p>"; partial.forEach(x=>root.innerHTML+=card(x)); }
+  if(!full.length && !partial.length){ root.innerHTML='<div class="card"><h3>No matches yet</h3><p>Add skills on your Profile page — matches appear when someone teaches what you want to learn, or wants what you teach.</p><p style="margin-top:10px"><button class="btn small" onclick="showView(\'profile\')">Edit profile</button></p></div>'; }
+}
+function toggleForm(id){ $("reqform-"+id).classList.toggle("hidden"); }
+function sendRequest(toId){
+  const u=me(); const note=$("note-"+toId).value.trim(), time=$("time-"+toId).value.trim();
+  if(!note||!time){ showMsg("Add a short note and a proposed time first.", false); return; }
+  db.requests.push({id:db.nextReqId++,fromId:u.id,toId,note,time,status:"pending"});
+  save(); showMsg("Swap request sent to "+userById(toId).name+". Log out and log in as them to accept it."); renderMatches();
+}
+function renderRequests(){
+  const u=me(); if(!u) return;
+  const root=$("requests-root");
+  const received=db.requests.filter(r=>r.toId===u.id), sent=db.requests.filter(r=>r.fromId===u.id);
+  function item(r, incoming){
+    const other=userById(incoming?r.fromId:r.toId);
+    let actions="";
+    if(incoming && r.status==="pending") actions='<div class="row" style="margin-top:12px"><button class="btn small" onclick="answerRequest('+r.id+',\'accepted\')">Accept</button><button class="btn danger small" onclick="answerRequest('+r.id+',\'declined\')">Decline</button></div>';
+    let emails="";
+    if(r.status==="accepted") emails='<p style="margin-top:10px"><b>Contact:</b> '+esc(other.email)+' · '+esc(u.email)+'</p>';
+    return '<div class="card"><div class="req-head"><h3>'+esc(other.name)+'</h3><span class="status '+r.status+'">'+r.status+'</span></div>'
+      +'<p style="margin-top:8px">“'+esc(r.note)+'”</p><p class="muted">Proposed time: '+esc(r.time)+'</p>'+emails+actions+'</div>';
+  }
+  root.innerHTML="<h2 style=\"font-size:20px\">Received ("+received.length+")</h2>"
+    +(received.length?received.map(r=>item(r,true)).join(""):'<div class="card"><p>No requests received yet.</p></div>')
+    +"<h2 style=\"font-size:20px\">Sent ("+sent.length+")</h2>"
+    +(sent.length?sent.map(r=>item(r,false)).join(""):'<div class="card"><p>No requests sent yet. Find a match first.</p></div>');
+}
+function answerRequest(id, status){
+  const r=db.requests.find(x=>x.id===id); if(!r) return;
+  r.status=status; save();
+  showMsg(status==="accepted" ? "Request accepted — both emails are now visible on the request." : "Request declined.");
+  renderRequests();
+}
+function renderProfile(){
+  const u=me(); if(!u) return;
+  [0,1,2].forEach(i=>{ $("teach-"+i).value=u.teach[i]||""; $("learn-"+i).value=u.learn[i]||""; });
+}
+function saveProfile(){
+  const u=me(); if(!u) return;
+  const grab=p=>[0,1,2].map(i=>$(p+"-"+i).value.trim()).filter(Boolean).slice(0,3);
+  u.teach=grab("teach"); u.learn=grab("learn"); save();
+  showMsg("Profile saved. Your matches have been updated."); showView("feed");
+}
+function resetDemo(){ localStorage.removeItem(KEY); location.reload(); }
+renderNav();
+showView(me() ? "feed" : "home");
+</script>
+</body>
+</html>
